@@ -3,7 +3,7 @@
         "laravel-boost": {
             "command": "/Users/zacompany/Library/Application Support/Herd/bin/php85",
             "args": [
-                "/Users/zacompany/Herd/example/artisan",
+                "/Users/zacompany/Herd/idea/artisan",
                 "boost:mcp"
             ]
         }
