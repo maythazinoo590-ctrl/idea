@@ -24,7 +24,7 @@ class Idea extends Model
     ];
 
     protected $attributes = [
-        'status' => 'pending',
+        'status' => 'IdeaStatus::PENDING->value',
     ];
 
 

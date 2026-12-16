@@ -1,0 +1,83 @@
+label {
+  color: var(--color-foreground);
+}
+
+.input {
+  border-radius: var(--radius-md);
+  height: calc(var(--spacing) * 10);
+  width: 100%;
+  border-width: 1px;
+  border-color: var(--color-border);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  background-color: var(--color-card);
+  color: var(--color-foreground);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+.input::placeholder {
+  color: var(--color-muted-foreground);
+}
+
+.input:focus-visible {
+  outline: 0;
+  box-shadow:
+    0 0 0 calc(var(--spacing) * .5) var(--color-background),
+    0 0 0 calc(var(--spacing) * 1) var(--color-primary);
+}
+
+@media (min-width: var(--breakpoint-md)) {
+  .input {
+    font-size: var(--text-sm);
+  }
+}
+
+.textarea {
+  border-radius: var(--radius-md);
+  height: calc(var(--spacing) * 40);
+  width: 100%;
+  border-width: 1px;
+  border-color: var(--color-border);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  background-color: var(--color-card);
+  color: var(--color-foreground);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+.textarea::placeholder {
+  color: var(--color-muted-foreground);
+}
+
+.textarea:focus-visible {
+  outline: 0;
+  box-shadow:
+    0 0 0 calc(var(--spacing) * .5) var(--color-background),
+    0 0 0 calc(var(--spacing) * 1) var(--color-primary);
+}
+
+@media (min-width: var(--breakpoint-md)) {
+  .textarea {
+    font-size: var(--text-sm);
+  }
+}
+
+.label {
+  display: block;
+  font-size: var(--text-sm);
+}
+
+input[type=file] {
+  display: block;
+  width: 100%;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--color-foreground);
+}
+/* ```[cite: 4, 5, 6, 7]
+
+### Quick Notes
+* **Focus ring pattern:** Both `.input:focus-visible` and `.textarea:focus-visible` layer two `box-shadow` rings (`0.5 * --spacing` in `--color-background` and `1 * --spacing` in `--color-primary`) after clearing the default `outline`[cite: 4, 6].
+* **Responsive typography:** `@media (min-width: var(--breakpoint-md))` sets `font-size: var(--text-sm)` on `.input` and `.textarea`[cite: 5, 6]. Keep in mind that CSS custom properties inside `@media` conditions work in modern browsers that support media query range/custom property syntax, or you can define a fixed length/breakpoint if you need broader compatibility. */
+
+/* Do you want me to combine this with the `:root` / `@theme` variables and `.btn` styles from earlier into a single starter stylesheet? */

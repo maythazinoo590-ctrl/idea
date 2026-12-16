@@ -1,0 +1,49 @@
+button {
+  cursor: pointer;
+}
+
+.btn {
+  background: var(--color-primary);
+  border-radius: var(--radius-lg);
+  color: var(--color-primary-foreground);
+  padding-inline: calc(var(--spacing) * 3);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  height: calc(var(--spacing) * 8);
+  line-height: calc(var(--spacing) * 8);
+  display: inline-block;
+}
+
+.btn.btn-outlined {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-color: var(--color-border);
+  color: var(--color-foreground);
+}
+
+.btn.btn-outlined:hover {
+  background: color-mix(in srgb, black 25%, var(--color-input));
+}
+
+.btn.btn-ghost {
+  background: transparent;
+}
+
+.btn:has(> svg) {
+  display: flex;
+  align-items: center;
+  column-gap: calc(var(--spacing) * 2);
+}
+
+.btn:hover {
+  background: color-mix(in srgb, black 10%, var(--color-primary));
+  text-decoration: none;
+}
+/* [cite: 2, 3]
+
+### Notes on Cascade & Variables
+* **Hover rule order:** Because `.btn:hover` comes after `.btn.btn-outlined:hover` in the stylesheet, `.btn:hover` has the same specificity (`0,2,0`) and will override `.btn.btn-outlined:hover` on hover unless you increase `.btn.btn-outlined:hover` specificity (for example `button.btn.btn-outlined:hover` or `.btn.btn-outlined:hover:not(:disabled)`).
+* **Supporting tokens:** This snippet expects custom properties like `--spacing`, `--radius-lg`, `--text-sm`, `--font-weight-medium`, and the `--color-*` tokens from your earlier snippet to be defined in `:root` (or `@theme`).
+
+Would you like me to add the matching `:root` / `@theme` tokens for `--spacing`, `--radius-lg`, `--text-sm`, and `--font-weight-medium` so this works out of the box? */
