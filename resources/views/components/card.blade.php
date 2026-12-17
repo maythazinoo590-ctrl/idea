@@ -1,5 +1,8 @@
+@props(['is' => 'a'])
 
-<div {{ $attributes(['class'=>'border border-border rounded-lg md:text-sm p-4 bg-card']) }}>
+<{{ $is }} href="{{ $attributes->get('href', '#') }}"
+    {{ $attributes->except('href')->merge([
+        'class' => 'block border border-border rounded-lg md:text-sm p-4 bg-card',
+    ]) }}>
     {{ $slot }}
-
-</div>
+    </{{ $is }}>

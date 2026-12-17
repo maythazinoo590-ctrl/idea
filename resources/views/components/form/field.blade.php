@@ -1,14 +1,20 @@
-     @props(['label', 'name','type'=>'text'])
+   @props(['label' => false, 'name', 'type' => 'text'])
 
-     <div class="space-y-2">
-         <label for="{{ $name }}" class="label">{{ $label }}</label>
-         <input type={{ $type }} class="input" id="{{ $name }}" name="{{ $name }}" value="{{ old($name) }}" {{ $attributes }}>
+   <div class="space-y-2">
+       @if ($label)
+           <label for="{{ $name }}" class="label">
+               {{ $label }}
+           </label>
+       @endif
 
-         @error($name)
+       @if ($type === 'textarea')
+           <textarea name="{{ $name }}" id="{{ $name }}" class="input" {{ $attributes }}>{{ old($name) }}</textarea>
+       @else
+           <input type="{{ $type }}" class="input" id="{{ $name }}" name="{{ $name }}"
+               value="{{ old($name) }}" {{ $attributes }}>
+       @endif
 
-         <p class="error">{{$message}}</p>
-            
-         @enderror
-     </div>
-
-
+       @error($name)
+           <p class="error">{{ $message }}</p>
+       @enderror
+   </div>

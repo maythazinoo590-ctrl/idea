@@ -2,23 +2,40 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\IdeaStatus;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreIdeaRequest;
 use App\Http\Requests\UpdateIdeaRequest;
 use App\Models\Idea;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+
 
 class IdeaController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-   public function index()
+    public function index(Request $request)
     {
-      
-        $idea=Auth::user()->ideas()->get();
 
-        return view('idea.index',[
-        'ideas'=>$idea,
+        $user = Auth::user();
+        $status = $request->status;
+        if (!in_array($status, IdeaStatus::values())) {
+            $status = null;
+        }
+        $ideas = Auth::user()
+            ->ideas()
+            ->when(
+                in_array($request->status, IdeaStatus::values()),
+                fn($query) => $query->where('status', $request->status)
+            )
+            ->get();
+
+
+        return view('idea.index', [
+            'ideas' => $ideas,
+            'statusCounts' => Idea::StatusCounts(Auth::user()),
         ]);
     }
 
@@ -43,7 +60,9 @@ class IdeaController extends Controller
      */
     public function show(Idea $idea)
     {
-        //
+        return view('idea.show', [
+            'idea' => $idea,
+        ]);
     }
 
     /**
@@ -67,6 +86,7 @@ class IdeaController extends Controller
      */
     public function destroy(Idea $idea)
     {
-        //
+        $idea->delete();
+        return to_route('idea.index');
     }
 }

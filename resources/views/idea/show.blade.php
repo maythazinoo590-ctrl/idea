@@ -1,0 +1,49 @@
+<x-layout>
+    <div class="py-8 max-w-4xl mx-auto">
+        <div class="flex justify-between items-center">
+            <a href="{{ route('idea.index') }} " class="flex items-center gap-x-2 text-small font-medium">
+                <x-icons.arrow-back />
+                Back to Ideas
+            </a>
+
+            <div class="flex gap-x-3 items-center">
+                <button class="btn btn-outlined">
+                    <x-icons.external />Edit</button>
+                <form method="POST" action="{{ route('idea.destroy', $idea) }}">
+                    @csrf
+                    @method('DELETE')
+                    <button class="btn btn-outlined text-red-500">Delete</button>
+                </form>
+            </div>
+        </div>
+        <div class="mt-8 space-y-6">
+            <h1 class="font-bold text-4xl">{{ $idea->title }}</h1>
+            <div class="mt-2 flex gap-x-3 items-center">
+                <x-idea.status-label :status="$idea->status->value">
+                    {{ $idea->status->label() }}
+
+                </x-idea.status-label>
+
+                <div class="text-muted-foreground text-sm mt-5">{{ $idea->created_at->diffForHumans() }}</div>
+
+            </div>
+            <x-card class="mt-6">
+                <div class="text-foreground max-w-none cursor-pointer">{{ $idea->description }}</div>
+            </x-card>
+
+            @if ($idea->links->count())
+                <div>
+                    <h3 class="font-bold text-xl mt-6">Links</h3>
+
+                    <div class="mt-4 space-y-2">
+                        @foreach ($idea->links as $links)
+                            <x-card :href="$links" class="text-primary flex font-medium gap-x-3 items-center">
+
+                                <x-icons.external />{{ $links }}</x-card>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+        </div>
+    </div>
+</x-layout>

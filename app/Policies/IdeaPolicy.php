@@ -13,7 +13,7 @@ class IdeaPolicy
      */
     public function viewAny(User $user): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -21,7 +21,7 @@ class IdeaPolicy
      */
     public function view(User $user, Idea $idea): bool
     {
-        return false;
+      return $user->id === $idea->user_id;
     }
 
     /**
