@@ -10,6 +10,11 @@ class Step extends Model
 {
     use HasFactory;
 
+    protected $fillable = [
+        'description',
+        'completed',
+    ];
+
     protected $attributes = [
         'completed' => false,
     ];

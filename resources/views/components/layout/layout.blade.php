@@ -17,7 +17,7 @@
 
     @session('success')
         <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 3000)" x-show="show" x-transition.opacity.duration.1000ms
-            class="bg-primary px-4 py-3  absolute bottom-4 right-4 rounded-lg">Testing For Now</div>
+            class="bg-primary px-4 py-3  absolute bottom-4 right-4 rounded-lg">Idea Created</div>
     @endsession
 
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>

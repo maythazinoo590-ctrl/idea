@@ -30,8 +30,8 @@ class IdeaController extends Controller
                 in_array($request->status, IdeaStatus::values()),
                 fn($query) => $query->where('status', $request->status)
             )
+            ->latest()
             ->get();
-
 
         return view('idea.index', [
             'ideas' => $ideas,
@@ -52,9 +52,18 @@ class IdeaController extends Controller
      */
     public function store(StoreIdeaRequest $request)
     {
-        //
-    }
+        $idea = Auth::user()->ideas()->create(
+            $request->safe()->except('steps')
+        );
 
+        $idea->steps()->createMany(
+            collect($request->safe()['steps'] ?? [])
+                ->map(fn($step) => ['description' => $step])
+                ->all()
+        );
+
+        return to_route('idea.index')->with('success', 'Idea Created');
+    }
     /**
      * Display the specified resource.
      */
