@@ -16,7 +16,7 @@ class StoreIdeaRequest extends FormRequest
     {
         return true;
     }
-
+   
     /**
      * Get the validation rules that apply to the request.
      *
@@ -33,6 +33,7 @@ class StoreIdeaRequest extends FormRequest
             'links.*' => ['url', 'max:255'],
             'steps' => ['nullable', 'array'],
             'steps.*' => ['string', 'max:255'],
+            'image' => ['image', 'nullable', 'max:5120']
 
         ];
     }

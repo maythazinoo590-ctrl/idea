@@ -9,7 +9,7 @@
         x-transition:leave-start="opacity-100 translate-y-0 translate-x-0"
         x-transition:leave-end="opacity-0 -translate-y-4 -translate-x-4" style="display: none" role="dialog"
         aria-modal="true" aria-labelledby="modal-{{ $name }}-title" :aria-hidden="!show" tabindex="-1">
-        <x-card @click.away="show = false" class="shadow-xl max-w-2xl w-full max-h-[80dvh] max-x-auto ">
+        <x-card @click.away="show = false" class="shadow-xl max-w-2xl w-full max-h-[80dvh] overflow-y-auto mx-auto">
             <div class="flex justify-between">
                 <h2 id="modal-{{ $name }}-title" class="font-bold text-xl">
                     {{ $title }}

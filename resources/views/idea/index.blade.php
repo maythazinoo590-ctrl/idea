@@ -26,6 +26,13 @@
             <div class="grid md:grid-cols-2 gap-6">
                 @forelse ($ideas as $idea)
                     <x-card href="{{ route('idea.show', $idea) }}">
+
+                        @if ($idea->image_path)
+                        <div class="mb-4 mt-4 mx-4 rounded-t-lg overflow-hidden">
+                            <img src="{{ Storage::url($idea->image_path) }}" alt="{{ $idea->title }}"
+                                class="w-full h-48 object-cover rounded-lg">
+                        </div>
+                        @endif
                         <h3 class="text-foreground text-lg"> {{ $idea->title }}</h3>
                         <x-idea.status-label :status="$idea->status->value">
                             {{ $idea->status->label() }}
@@ -47,8 +54,17 @@
                 links: [],
                 steps: [],
                 newStep: '',
+                addStep() {
+                    const description = this.newStep.trim();
             
-            }" action="{{ route('idea.store') }}" method="POST">
+                    if (description) {
+                        this.steps.push(description);
+                        this.newStep = '';
+                    }
+                },
+            
+            }" action="{{ route('idea.store') }}" method="POST"
+                enctype="multipart/form-data">
                 @csrf
                 <div class="space-y-6">
                     <x-form.field label="Title" name="title" placeholder="Enter an idea title" autofocus required />
@@ -70,7 +86,14 @@
                     </div>
                     <x-form.field label="Description" name="description" type="textarea"
                         placeholder="Describe your idea" class="w-full h-32 resize-y" />
+                    <div class="space-y-2">
+                        <label for="image" class="label">Featured Image</label>
 
+                        <input type="file" name="image" id="image" accept="image/*"
+                            class="file:btn file:bg-primary file:text-primary-foreground file:border-0 file:rounded-lg file:px-4 file:py-2">
+
+                        <x-form.error name="image" />
+                    </div>
                     {{-- For Step --}}
 
                     <div>
@@ -87,10 +110,11 @@
                             </template>
                             <div class="flex gap-x-2 items-center">
                                 <input type="text" x-model="newStep" data-test="new-step" id="new-step"
-                                    placeholder="What need to be done? " class="input flex-1 mt-3" spellcheck="false">
+                                    placeholder="What need to be done? " class="input flex-1 mt-3" spellcheck="false"
+                                    @keydown.enter.prevent="addStep">
                                 <button type="button" data-test="submit-new-step-button" class="mt-3 form-muted-icon"
-                                    @click="if (newStep.trim()) { steps.push(newStep.trim()); newStep = '' }"
-                                    :disabled="newStep.trim().length === 0" aria-label="Add a new step">
+                                    @click="addStep" :disabled="newStep.trim().length === 0"
+                                    aria-label="Add a new step">
                                     <x-icons.plus />
                                 </button>
                             </div>

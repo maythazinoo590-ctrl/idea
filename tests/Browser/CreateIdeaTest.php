@@ -52,13 +52,19 @@ it('creates an idea with the selected status', function () {
     ]);
 });
 
-it('adds an actionable step to the idea form', function () {
+it('adds multiple actionable steps to the idea form', function () {
     $this->actingAs(User::factory()->create());
 
     visit('/ideas')
         ->click('@create-idea-button')
         ->fill('@new-step', 'Review the roadmap')
         ->click('@submit-new-step-button')
-        ->assertSee('Review the roadmap')
+        ->fill('@new-step', 'Write the launch plan')
+        ->keys('@new-step', 'Enter')
+        ->assertCount('input[name="steps[]"]', 2)
+        ->assertScript(
+            "Array.from(document.querySelectorAll('input[name=\"steps[]\"]')).map(input => input.value)",
+            ['Review the roadmap', 'Write the launch plan'],
+        )
         ->assertNoJavaScriptErrors();
 });

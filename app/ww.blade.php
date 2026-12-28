@@ -1,74 +1,144 @@
 <x-layout>
-    <div class="py-8 max-w-4xl mx-auto">
-        <div class="flex justify-between items-center">
-            <a href="{{ route('idea.index') }} " class="flex items-center gap-x-2 text-small font-medium">
-                <x-icons.arrow-back />
-                Back to Ideas
-            </a>
+    <div>
+        <header class="py-8 md:py-12">
+            <h1 class="text-3xl font-bold">Ideas</h1>
+            <p class="text-muted-foreground text-sm mt-2">
+                Capture your thoughts. Make a plan.
+            </p>
 
-            <div class="flex gap-x-3 items-center">
-                <button class="btn btn-outlined">
-                    <x-icons.external />Edit</button>
-                <form method="POST" action="{{ route('idea.destroy', $idea) }}">
-                    @csrf
-                    @method('DELETE')
-                    <button class="btn btn-outlined text-red-500">Delete</button>
-                </form>
-            </div>
-        </div>
-        <div class="mt-8 space-y-6">
-            <h1 class="font-bold text-4xl">{{ $idea->title }}</h1>
-            <div class="mt-2 flex gap-x-3 items-center">
-                <x-idea.status-label :status="$idea->status->value">
-                    {{ $idea->status->label() }}
-
-                </x-idea.status-label>
-
-                <div class="text-muted-foreground text-sm mt-5">{{ $idea->created_at->diffForHumans() }}</div>
-
-            </div>
-            <x-card class="mt-6">
-                <div class="text-foreground max-w-none cursor-pointer">{{ $idea->description }}</div>
+            <x-card x-data @click="$dispatch('open-modal','create-idea')" is="button" data-test="create-idea-button"
+                class="mt-10 cursor-pointer h-32 w-full text-left">
+                <p>What's the idea?</p>
             </x-card>
+        </header>
+
+        <div>
+            <a href="/ideas" class="btn {{ request()->has('status') ? 'btn-outlined' : '' }}">All</a>
+            @foreach (App\Enums\IdeaStatus::cases() as $status)
+                <a href="/ideas?status={{ $status->value }}"
+                    class="btn {{ request('status') === $status->value ? '' : 'btn-outlined' }}">{{ $status->label() }}
+                    <span>{{ $statusCounts->get($status->value) }}</span></a>
+            @endforeach
 
 
-            @if ($idea->steps->count())
-                <div>
-                    <h3 class="font-bold text-xl mt-6">Actionable Steps</h3>
-
-                    <div class="mt-4 space-y-2">
-                        @foreach ($idea->steps as $step)
-                            <x-card is="div" class="text-primary flex font-medium gap-x-3 items-center">
-                                <form method="POST" action="{{ route('step.update', $step) }}">
-                                    @csrf
-                                    @method('PATCH')
-                                    <div class="flex items-center gap-x-3">
-                                        <button type="submit" role="checkbox"
-                                            class="size-5 flex items-center justify-center rounded-lg text-primary-foreground border border-primary {{ $step->completed ? 'bg-primary' : 'border border-primary' }}">
-                                            &check;
-                                        </button>
-                                        <span>{{ $step->description }}</span>
-                                    </div>
-                                </form>
-                            </x-card>
-                        @endforeach
-                    </div>
-                </div>
-            @endif
-
-            @if ($idea->links->count())
-                <div>
-                    <h3 class="font-bold text-xl mt-6">Links</h3>
-
-                    <div class="mt-4 space-y-2">
-                        @foreach ($idea->links as $links)
-                            <x-card :href="$links" class="text-primary flex font-medium gap-x-3 items-center">
-
-                                <x-icons.external />{{ $links }}</x-card>
-                        @endforeach
-                    </div>
-                </div>
-            @endif
         </div>
+        <div class="mt-10 text-muted-foreground">
+            <div class="grid md:grid-cols-2 gap-6">
+                @forelse ($ideas as $idea)
+                    <x-card href="{{ route('idea.show', $idea) }}">
+                        <h3 class="text-foreground text-lg"> {{ $idea->title }}</h3>
+                        <x-idea.status-label :status="$idea->status->value">
+                            {{ $idea->status->label() }}
+                        </x-idea.status-label>
+                        <div class="mt-5 line-clamp-3">{{ $idea->description }}</div>
+                        <div class="mt-4">{{ $idea->created_at->diffForHumans() }}</div>
+
+                    </x-card>
+                @empty
+                    <p>No ideas at this time</p>
+                @endforelse
+            </div>
+        </div>
+        <x-modal name="create-idea" title="New Idea">
+            <form x-data="{
+            
+                status: 'pending',
+                newLink: '',
+                links: [],
+                steps: [],
+                newStep: '',
+            
+            }" action="{{ route('idea.store') }}" method="POST">
+                @csrf
+                <div class="space-y-6">
+                    <x-form.field label="Title" name="title" placeholder="Enter an idea title" autofocus required />
+
+                    <div class="space-y-2">
+                        <label for="Status" class="status">Status</label>
+                        <div class="flex gap-x-3">
+                            @foreach (App\Enums\IdeaStatus::cases() as $status)
+                                <button type="button" @click="status = @js($status->value)"
+                                    class="btn flex-1 h-10" data-test="button-status-{{ $status->value }}"
+                                    :class="{ 'btn-outlined': status !== @js($status->value) }">
+                                    {{ $status->label() }}
+                                </button>
+                            @endforeach
+
+                            <input type="hidden" name="status" :value="status" class="input">
+                        </div>
+                        <x-form.error name="status" />
+                    </div>
+                    <x-form.field label="Description" name="description" type="textarea"
+                        placeholder="Describe your idea" class="w-full h-32 resize-y" />
+
+                    {{-- For Step --}}
+
+                    <div>
+                        <fieldset>
+                            <legend class="label mb-3">Actionable Steps</legend>
+                            <template x-for="(step, index) in steps" :key="index">
+                                <div class="flex gap-x-2 items-center">
+                                    <input name="steps[]" :value="step" class="input" readonly>
+                                    <button type="button" aria-label="Remove step" @click="steps.splice(index,1)"
+                                        class="form-muted-icon">
+                                        <x-icons.close />
+                                    </button>
+                                </div>
+                            </template>
+                            <div class="flex gap-x-2 items-center">
+                                <input type="text" x-model="newStep" data-test="new-step" id="new-step"
+                                    placeholder="What need to be done? " class="input flex-1 mt-3" spellcheck="false">
+                                <button type="button" data-test="submit-new-step-button" class="mt-3 form-muted-icon"
+                                    @click="if (newStep.trim()) { steps.push(newStep.trim()); newStep = '' }"
+                                    :disabled="newStep.trim().length === 0" aria-label="Add a new step">
+                                    <x-icons.plus />
+                                </button>
+                            </div>
+
+                            {{-- <pre x-text="JSON.stringify(links)">
+                            </pre> --}}
+                        </fieldset>
+                    </div>
+
+                    <div>
+                        <fieldset>
+                            <legend class="label mb-3">Links</legend>
+                            <template x-for="(link, index) in links" :key="link">
+                                <div class="flex gap-x-2 items-center">
+                                    <input name="links[]" x-model="link" class="input">
+
+                                    <button type="button" aria-label="Remove link" @click="links.splice(index,1)"
+                                        class="form-muted-icon">
+                                        <x-icons.close />
+                                    </button>
+                                </div>
+                            </template>
+                            <div class="flex gap-x-2 items-center">
+                                <input type="url" x-model="newLink" data-test="new-link" name="links[]"
+                                    id="new-link" placeholder="http://example.com" autocomplete="url"
+                                    class="input flex-1 mt-3" spellcheck="false">
+                                <button type="button" data-test="submit-new-link-button" class="mt-3"
+                                    @click="links.push(newLink.trim()); newLink='';"
+                                    :disabled="newLink.trim().length === 0" aria-label="Add a new link"
+                                    class="form-muted-icon">
+                                    <x-icons.plus />
+                                </button>
+                            </div>
+
+                            {{-- <pre x-text="JSON.stringify(links)">
+                            </pre> --}}
+                        </fieldset>
+                    </div>
+                    <div class="flex justify-end gap-x-5">
+                        <button type="button" @click="$dispatch('close-modal')">Cancel </button>
+                        <button type="submit" class="btn">Create</button>
+                    </div>
+
+
+                </div>
+                {{-- <button type="submit" class="btn mt-6">Create Idea</button> --}}
+            </form>
+        </x-modal>
+
     </div>
 </x-layout>

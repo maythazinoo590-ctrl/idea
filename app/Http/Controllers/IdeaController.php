@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\CreateIdea;
 use App\Enums\IdeaStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreIdeaRequest;
@@ -50,20 +51,34 @@ class IdeaController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreIdeaRequest $request)
+    public function store(StoreIdeaRequest $request, CreateIdea $action)
     {
-        $idea = Auth::user()->ideas()->create(
-            $request->safe()->except('steps')
-        );
 
-        $idea->steps()->createMany(
-            collect($request->safe()['steps'] ?? [])
-                ->map(fn($step) => ['description' => $step])
-                ->all()
-        );
+        $action->handle($request->safe()->all());
+        // $idea = Auth::user()->ideas()->create(
+        //     $request->safe()->except(['steps', 'image'])
+        // );
+
+        // $idea->steps()->createMany(
+        //     collect($request->safe()['steps'] ?? [])
+        //         ->map(fn($step) => ['description' => $step])
+        //         ->all()
+        // );
+
+        // if ($request->hasFile('image')) {
+        //     $imagePath = $request->file('image')->store('ideas', 'public');
+
+        //     $idea->update([
+        //         'image_path' => $imagePath
+        //     ]);
+        // }
+
+        // dd($idea->fresh()->toArray());
 
         return to_route('idea.index')->with('success', 'Idea Created');
     }
+
+
     /**
      * Display the specified resource.
      */
