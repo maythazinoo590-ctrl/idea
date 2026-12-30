@@ -20,6 +20,10 @@ it('creates an idea with the selected status', function () {
         ->click('@submit-new-link-button')
         ->fill('@new-link', 'http://laravel.com')
         ->click('@submit-new-link-button')
+        ->fill('@new-step', 'Do a thing')
+        ->click('@submit-new-step-button')
+        ->fill('@new-step', 'Do another thing')
+        ->click('@submit-new-step-button')
         ->click('Create')
         ->assertPathIs('/ideas')
         ->assertSee('Some Example Title')
@@ -33,6 +37,8 @@ it('creates an idea with the selected status', function () {
         'description' => 'An example description',
         'links' => ['http://laracasts.com', 'http://laravel.com'],
     ]);
+
+    expect($idea->steps)->toHaveCounts(2);
 
     $this->assertDatabaseHas('steps', [
         'idea_id' => $idea->id,

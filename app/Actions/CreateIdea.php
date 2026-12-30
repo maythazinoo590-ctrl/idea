@@ -10,14 +10,14 @@ use Illuminate\Support\Facades\DB;
 class CreateIdea
 {
 
-public function __construct([protected User $user]){
-    //
-}
-    public function handle(array $attributes, ?User $user = null): Idea
+    public function __construct(#[CurrentUser] protected User $user)
+    {
+        //
+    }
+    public function handle(array $attributes): Idea
     {
 
-        /** @var User */
-        $user ??= Auth::user();
+
 
         $data = collect($attributes)->only([
             'title',
@@ -30,8 +30,8 @@ public function __construct([protected User $user]){
             $data['image_path'] = $attributes['image']->store('ideas', 'public');
         }
 
-        DB::transaction(function () use ($user, $data) {
-            $idea = $user->ideas()->create($data);
+        DB::transaction(function () use ($data, $attributes) {
+            $idea = $this->user->ideas()->create($data);
 
 
             $steps = collect($attributes['steps'] ?? [])

@@ -1,0 +1,27 @@
+<div>
+                        <fieldset>
+                            <legend class="label mb-3">Actionable Steps</legend>
+                            <template x-for="(step, index) in steps" :key="index">
+                                <div class="flex gap-x-2 items-center">
+                                    <input name="steps[]" :value="step" class="input" readonly>
+                                    <button type="button" aria-label="Remove step" @click="steps.splice(index,1)"
+                                        class="form-muted-icon">
+                                        <x-icons.close />
+                                    </button>
+                                </div>
+                            </template>
+                            <div class="flex gap-x-2 items-center">
+                                <input type="text" x-model="newStep" data-test="new-step" id="new-step"
+                                    placeholder="What need to be done? " class="input flex-1 mt-3" spellcheck="false"
+                                    @keydown.enter.prevent="addStep">
+                                <button type="button" data-test="submit-new-step-button" class="mt-3 form-muted-icon"
+                                    @click="addStep"
+                                    :disabled="newStep.trim().length === 0" aria-label="Add a new step">
+                                    <x-icons.plus />
+                                </button>
+                            </div>
+
+                            {{-- <pre x-text="JSON.stringify(links)">
+                            </pre> --}}
+                        </fieldset>
+                    </div>
